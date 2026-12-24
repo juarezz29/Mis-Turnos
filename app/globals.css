@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+body {
+  @apply min-h-screen bg-[#f4f2ed] text-stone-900 antialiased;
+  background-image: radial-gradient(ellipse at top, rgba(196, 154, 90, 0.12), transparent 55%);
+}
+
+input, select { @apply w-full rounded-lg border border-stone-300 bg-white p-3; }
