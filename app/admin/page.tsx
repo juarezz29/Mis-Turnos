@@ -5,7 +5,7 @@ import { errorMessage, freeSlots, TZ } from "@/lib/slots";
 
 type Appointment = {
   id: string; client_name: string; client_phone: string; starts_at: string; professional_id: string;
-  professionals: { name: string };
+  professionals: { name: string; area: string };
   services: { name: string; duration_min: number; price: number };
 };
 
@@ -16,12 +16,14 @@ export default function Admin() {
   const [items, setItems] = useState<Appointment[]>([]);
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState("");
+  const [query, setQuery] = useState("");
+  const [area, setArea] = useState("");
   const [slots, setSlots] = useState<{ label: string; iso: string }[]>([]);
 
   const load = useCallback(async () => {
     const { data, error } = await supabase
       .from("appointments")
-      .select("*, professionals(name), services(name, duration_min, price)")
+      .select("*, professionals(name, area), services(name, duration_min, price)")
       .eq("status", "confirmado")
       .gte("starts_at", new Date().toISOString())
       .order("starts_at");
@@ -48,6 +50,11 @@ export default function Admin() {
     load();
   }
 
+  const dayOf = (d: string | Date) => new Date(d).toLocaleDateString("es-AR", { timeZone: TZ });
+  const inArea = items.filter((a) => !area || a.professionals.area === area);
+  const visible = inArea.filter((a) =>
+    `${a.client_name} ${a.professionals.name}`.toLowerCase().includes(query.trim().toLowerCase()));
+
   if (!logged) {
     return (
       <form onSubmit={login} className="space-y-3">
@@ -64,17 +71,27 @@ export default function Admin() {
     <>
       <h1 className="text-2xl font-bold">Agenda</h1>
       <p data-testid="message" role="status">{message}</p>
-      {!items.length && <p>No hay turnos próximos.</p>}
-      {items.map((a) => (
+      <div className="grid grid-cols-2 gap-2 text-center">
+        <p className="rounded-lg border bg-white p-3"><b data-testid="total" className="block text-2xl">{inArea.length}</b>Próximos</p>
+        <p className="rounded-lg border bg-white p-3"><b data-testid="today" className="block text-2xl">{inArea.filter((a) => dayOf(a.starts_at) === dayOf(new Date())).length}</b>Para hoy</p>
+      </div>
+      <input data-testid="search" placeholder="Buscar cliente o profesional" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <select data-testid="area" value={area} onChange={(e) => setArea(e.target.value)}>
+        <option value="">Todas las áreas</option>
+        <option value="peluqueria">Peluquería</option>
+        <option value="barberia">Barbería</option>
+      </select>
+      {!visible.length && <p>No hay turnos para mostrar.</p>}
+      {visible.map((a) => (
         <article key={a.id} data-testid="appointment" className="space-y-2 rounded-lg border bg-white p-3">
           <p className="font-semibold">
             {new Date(a.starts_at).toLocaleString("es-AR", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" })}
           </p>
           <p>{a.client_name} · {a.client_phone}</p>
           <p>{a.services.name} con {a.professionals.name}</p>
-          <div className="flex gap-4 underline">
-            <button onClick={() => { setEditing(a.id); setSlots([]); }}>Reprogramar</button>
-            <button onClick={() => confirm("¿Cancelar este turno?") && update(a.id, { status: "cancelado" }, "Turno cancelado.")}>Cancelar</button>
+          <div className="flex flex-wrap gap-2">
+            <button className="min-h-11 rounded-lg px-3 py-2 underline" onClick={() => { setEditing(a.id); setSlots([]); }}>Reprogramar</button>
+            <button className="min-h-11 rounded-lg px-3 py-2 underline" onClick={() => confirm("¿Cancelar este turno?") && update(a.id, { status: "cancelado" }, "Turno cancelado.")}>Cancelar</button>
           </div>
           {editing === a.id && (
             <>
@@ -84,7 +101,7 @@ export default function Admin() {
                   : [])} />
               <div className="grid grid-cols-4 gap-2">
                 {slots.map((s) => (
-                  <button key={s.iso} data-testid="new-slot" className="rounded-lg border p-2"
+                  <button key={s.iso} data-testid="new-slot" className="min-h-11 rounded-lg border p-2"
                     onClick={() => update(a.id, { starts_at: s.iso }, "Turno reprogramado.")}>{s.label}</button>
                 ))}
               </div>

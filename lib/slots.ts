@@ -37,6 +37,7 @@ export async function freeSlots(professionalId: string, day: string, durationMin
 }
 
 export function errorMessage(message: string) {
+  if (message.includes("AREA_DISTINTA")) return "Ese profesional no ofrece ese servicio.";
   if (message.includes("sin_superposicion")) return "Ese horario ya fue reservado. Elige otro.";
   if (message.includes("TURNO_EN_EL_PASADO")) return "Ese horario ya pasó.";
   if (message.includes("DIA_FERIADO")) return "Ese día es feriado.";
