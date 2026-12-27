@@ -9,3 +9,82 @@ body {
 }
 
 input, select { @apply w-full rounded-lg border border-stone-300 bg-white p-3; }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+  @apply bg-stone-950 text-stone-100;
+  background-image:
+    radial-gradient(ellipse at 12% 8%, rgba(196, 154, 90, 0.08), transparent 42%),
+    radial-gradient(ellipse at 88% 70%, rgba(6, 78, 59, 0.12), transparent 38%);
+}
+
+html[data-theme="dark"] [class~="bg-white"],
+html[data-theme="dark"] [class~="bg-stone-50"],
+html[data-theme="dark"] [class~="bg-stone-50/70"],
+html[data-theme="dark"] section[class*="bg-[#fffdf8]"] {
+  background-color: #1c1917 !important;
+}
+
+html[data-theme="dark"] .barber-card {
+  border-color: #78350f !important;
+  background-color: #211c19 !important;
+}
+
+html[data-theme="dark"] [data-area="barberia"] [class~="text-orange-800"],
+html[data-theme="dark"] [data-area="barberia"] [class~="text-orange-900"] {
+  color: #fdba74 !important;
+}
+
+html[data-theme="dark"] [class~="bg-white/70"] {
+  background-color: rgb(28 25 23 / 0.78) !important;
+}
+
+html[data-theme="dark"] [class~="text-stone-900"],
+html[data-theme="dark"] [class~="text-stone-800"],
+html[data-theme="dark"] [class~="text-stone-700"] {
+  color: #f5f5f4 !important;
+}
+
+html[data-theme="dark"] [class~="text-stone-600"],
+html[data-theme="dark"] [class~="text-stone-500"] {
+  color: #c5c0b9 !important;
+}
+
+html[data-theme="dark"] [class~="text-stone-400"] {
+  color: #a8a29e !important;
+}
+
+html[data-theme="dark"] [class~="border-stone-100"],
+html[data-theme="dark"] [class~="border-stone-200"],
+html[data-theme="dark"] [class~="border-stone-300"] {
+  border-color: #44403c !important;
+}
+
+html[data-theme="dark"] [data-calendar-sunday="true"] {
+  background-color: #292524 !important;
+  color: #78716c !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select {
+  border-color: #57534e;
+  background-color: #292524;
+  color: #f5f5f4;
+}
+
+html[data-theme="dark"] input::placeholder {
+  color: #a8a29e;
+}
+
+html[data-theme="dark"] .dark-theme-control {
+  border-color: #57534e;
+  background-color: #292524;
+  color: #f5f5f4;
+}
+
+html[data-theme="dark"] .dark-theme-control:hover {
+  background-color: #44403c;
+}
